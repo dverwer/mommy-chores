@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+<title>Katie's Daily Rhythm</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Nunito+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:        #f5f1e9;
+    --bg-deep:   #e8e1d2;
+    --card:      #fffdf8;
+    --sage:      #7c8a6f;
+    --sage-deep: #55603f;
+    --sage-soft: #eef1e7;
+    --brass:     #b08d57;
+    --brass-deep:#8a6d3e;
+    --ink:       #33352c;
+    --muted:     #8c8877;
+    --line:      #e7e0d1;
+    --good:      #7c8a6f;
+    --shadow:    0 6px 20px rgba(85, 96, 63, 0.10);
+    --shadow-sm: 0 2px 8px rgba(85, 96, 63, 0.08);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: 'Nunito Sans', system-ui, sans-serif;
+    background:
+      radial-gradient(circle at 15% 0%, #efeadd 0%, transparent 45%),
+      radial-gradient(circle at 85% 100%, #eaf0e2 0%, transparent 45%),
+      var(--bg);
+    color: var(--ink);
+    min-height: 100vh;
+    padding: 24px;
+    user-select: none;
+  }
+  .wrap { max-width: 1000px; margin: 0 auto; }
+
+  /* ---------- Header ---------- */
+  header { text-align: center; padding: 14px 16px 6px; }
+  .kicker {
+    font-family: 'Nunito Sans', sans-serif;
+    text-transform: uppercase;
+    letter-spacing: 4px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--brass);
+    margin-bottom: 6px;
+  }
+  h1 {
+    font-family: 'Fraunces', serif;
+    font-weight: 600;
+    font-size: 52px;
+    margin: 0;
+    color: var(--sage-deep);
+    letter-spacing: 0.5px;
+    line-height: 1.05;
+  }
+  .greeting {
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-size: 22px;
+    color: var(--muted);
+    margin-top: 8px;
+  }
+
+  /* ---------- Summary card ---------- */
+  .summary {
+    background: var(--card);
+    border-radius: 22px;
+    padding: 24px 28px;
+    margin: 20px 0 26px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+  .summary-left { flex: 1; min-width: 220px; }
+  .summary-date {
+    font-family: 'Fraunces', serif;
+    font-size: 26px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .summary-msg { color: var(--muted); font-size: 15px; margin-top: 6px; line-height: 1.5; }
+  .weekly-mini { margin-top: 16px; }
+  .weekly-mini .wm-label {
+    font-size: 12px; text-transform: uppercase; letter-spacing: 1.5px;
+    color: var(--muted); font-weight: 700; margin-bottom: 6px;
+    display: flex; justify-content: space-between; align-items: baseline;
+  }
+  .wm-track {
+    height: 8px; background: var(--bg-deep); border-radius: 6px; overflow: hidden;
+  }
+  .wm-fill {
+    height: 100%; background: linear-gradient(90deg, var(--brass), #d8b57e);
+    width: 0%; border-radius: 6px; transition: width 0.5s ease;
+  }
+
+  /* Progress ring */
+  .ring-wrap { position: relative; width: 132px; height: 132px; flex-shrink: 0; }
+  .ring-wrap svg { transform: rotate(-90deg); }
+  .ring-bg { fill: none; stroke: var(--sage-soft); stroke-width: 12; }
+  .ring-fg {
+    fill: none; stroke: var(--sage); stroke-width: 12; stroke-linecap: round;
+    transition: stroke-dashoffset 0.6s ease;
+  }
+  .ring-label {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+  }
+  .ring-pct {
+    font-family: 'Fraunces', serif; font-size: 34px; font-weight: 600;
+    color: var(--sage-deep); line-height: 1;
+  }
+  .ring-sub { font-size: 12px; color: var(--muted); margin-top: 3px; letter-spacing: 0.5px; }
+
+  /* ---------- Sections ---------- */
+  .section {
+    background: var(--card);
+    border-radius: 22px;
+    padding: 22px 24px 24px;
+    margin-bottom: 22px;
+    box-shadow: var(--shadow-sm);
+    border: 1px solid var(--line);
+  }
+  .section-head {
+    display: flex; align-items: center; gap: 12px;
+    margin-bottom: 4px;
+  }
+  .section-emoji {
+    width: 44px; height: 44px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px; border-radius: 12px;
+    background: var(--sage-soft);
+  }
+  .section-title {
+    font-family: 'Fraunces', serif;
+    font-size: 28px; font-weight: 600; color: var(--sage-deep);
+    margin: 0; flex: 1;
+  }
+  .section-sub { color: var(--muted); font-size: 13px; margin: 2px 0 16px 56px; }
+  .section-count {
+    font-size: 13px; font-weight: 700; color: var(--sage);
+    background: var(--sage-soft); padding: 5px 12px; border-radius: 999px;
+    white-space: nowrap;
+  }
+  .reset-btn {
+    background: none; border: none; cursor: pointer;
+    color: var(--muted); font-size: 18px; padding: 6px; border-radius: 8px;
+    line-height: 1; transition: color 0.15s, background 0.15s;
+  }
+  .reset-btn:hover { color: var(--brass-deep); background: var(--bg); }
+  .reset-btn:active { transform: scale(0.9); }
+
+  .task-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 12px;
+  }
+
+  /* ---------- Task tile ---------- */
+  .task {
+    background: var(--bg);
+    border: 1.5px solid var(--line);
+    border-radius: 14px;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    cursor: pointer;
+    min-height: 76px;
+    transition: background 0.2s ease, border-color 0.2s ease, transform 0.1s ease;
+    position: relative;
+  }
+  .task:active { transform: scale(0.98); }
+  .task.done {
+    background: var(--sage-soft);
+    border-color: var(--sage);
+  }
+  .task.done .task-name { color: var(--sage-deep); }
+  .task.static { cursor: default; }
+  .task.static:active { transform: none; }
+
+  .task-icon {
+    width: 48px; height: 48px; flex-shrink: 0;
+    border-radius: 50%;
+    background: var(--card);
+    border: 2px solid var(--bg-deep);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 26px; position: relative;
+    transition: border-color 0.2s ease;
+  }
+  .task.done .task-icon { border-color: var(--sage); }
+  .task.done .task-icon::after {
+    content: '✓';
+    position: absolute; top: -5px; right: -5px;
+    width: 22px; height: 22px; border-radius: 50%;
+    background: var(--sage); color: white;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 800; line-height: 1;
+    border: 2px solid var(--card);
+    box-shadow: 0 2px 4px rgba(0,0,0,0.15);
+  }
+
+  .task-body { flex: 1; min-width: 0; }
+  .task-name { font-weight: 700; font-size: 15px; line-height: 1.25; color: var(--ink); }
+  .task-note {
+    font-size: 12px; color: var(--muted); margin-top: 3px; line-height: 1.4;
+    font-style: italic;
+  }
+  .task-time {
+    display: inline-block;
+    font-size: 11px; font-weight: 800; letter-spacing: 0.5px;
+    color: var(--brass-deep); background: #f6edda;
+    padding: 2px 8px; border-radius: 999px; margin-left: 6px;
+    vertical-align: middle;
+  }
+
+  /* Sub-tasks (checkable chips inside a parent tile) */
+  .task.has-subs { flex-direction: column; align-items: stretch; cursor: default; }
+  .task.has-subs .task-head { display: flex; align-items: center; gap: 14px; }
+  .subs { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0 62px; }
+  .sub {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--card); border: 1.5px solid var(--line);
+    border-radius: 999px; padding: 6px 12px; cursor: pointer;
+    font-size: 13px; font-weight: 600; color: var(--ink);
+    transition: all 0.15s ease;
+  }
+  .sub:active { transform: scale(0.96); }
+  .sub.done { background: var(--sage); border-color: var(--sage); color: white; }
+  .sub .sub-box {
+    width: 15px; height: 15px; border-radius: 5px;
+    border: 2px solid var(--muted); display: inline-flex;
+    align-items: center; justify-content: center; font-size: 10px; line-height: 1;
+  }
+  .sub.done .sub-box { border-color: white; }
+  .sub.done .sub-box::after { content: '✓'; color: white; font-weight: 800; }
+
+  /* ---------- Celebration ---------- */
+  .celebrate {
+    background: linear-gradient(135deg, #eef1e7, #f6edda);
+    border: 1px solid var(--sage);
+    border-radius: 22px;
+    padding: 22px 26px;
+    margin-bottom: 22px;
+    text-align: center;
+    display: none;
+  }
+  .celebrate.show { display: block; animation: rise 0.5s ease; }
+  @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  .celebrate .big {
+    font-family: 'Fraunces', serif; font-style: italic;
+    font-size: 26px; color: var(--sage-deep); font-weight: 600;
+  }
+  .celebrate .small { color: var(--muted); font-size: 14px; margin-top: 4px; }
+
+  .footer { text-align: center; color: var(--muted); font-size: 12px; padding: 18px 0 8px; line-height: 1.6; }
+  .footer .divider { color: var(--line); }
+
+  .toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+    background: var(--sage-deep); color: white;
+    padding: 13px 22px; border-radius: 30px; font-weight: 700; font-size: 14px;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.3s, transform 0.3s; z-index: 100;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(-6px); }
+
+  @media (max-width: 560px) {
+    body { padding: 16px; }
+    h1 { font-size: 40px; }
+    .summary { padding: 20px; }
+    .section-sub { margin-left: 0; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="kicker">Mommy's List · 2025</div>
+    <h1>Katie's Daily Rhythm</h1>
+    <div class="greeting" id="greeting">Welcome back 🌿</div>
+  </header>
+
+  <div class="summary">
+    <div class="summary-left">
+      <div class="summary-date" id="summaryDate">—</div>
+      <div class="summary-msg" id="summaryMsg">Tap a task to check it off. Everything resets fresh each morning.</div>
+      <div class="weekly-mini">
+        <div class="wm-label"><span>This week's chores</span><span id="weeklyCount">0 of 0</span></div>
+        <div class="wm-track"><div class="wm-fill" id="weeklyFill"></div></div>
+      </div>
+    </div>
+    <div class="ring-wrap">
+      <svg width="132" height="132" viewBox="0 0 132 132">
+        <circle class="ring-bg" cx="66" cy="66" r="54"></circle>
+        <circle class="ring-fg" id="ringFg" cx="66" cy="66" r="54"></circle>
+      </svg>
+      <div class="ring-label">
+        <div class="ring-pct" id="ringPct">0%</div>
+        <div class="ring-sub" id="ringSub">0 of 0 today</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="celebrate" id="celebrate">
+    <div class="big" id="celebrateMsg">Every daily task done — what a day. 🌸</div>
+    <div class="small">You showed up for your family today. Rest well, Katie.</div>
+  </div>
+
+  <div id="sections"></div>
+
+  <div class="section" id="weeklySection"></div>
+
+  <div class="footer">
+    <span id="lastSaved">Saved on this device</span>
+    <span class="divider">·</span>
+    Daily list resets each morning · Weekly list resets Monday
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  // =====================================================================
+  // Katie's Daily Rhythm — a personal fridge checklist.
+  // No money, no backend, no sign-in. Checkmarks are saved locally in this
+  // browser and reset automatically: the daily list each morning (3am
+  // rollover so late-night tasks stay put), the weekly list every Monday.
+  // =====================================================================
+
+  // ---- The day rolls over at 3am, so late-night tidying stays on today's
+  //      list and nobody's up in the 3–6am window to be surprised by a reset.
+  function dayKey(d) {
+    const shifted = new Date(d.getTime() - 3 * 60 * 60 * 1000);
+    const y = shifted.getFullYear();
+    const m = String(shifted.getMonth() + 1).padStart(2, '0');
+    const day = String(shifted.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  }
+  // ---- Weekly key = the Monday that starts this (3am-shifted) week.
+  function weekKey(d) {
+    const shifted = new Date(d.getTime() - 3 * 60 * 60 * 1000);
+    const dow = (shifted.getDay() + 6) % 7; // 0 = Monday
+    const monday = new Date(shifted.getFullYear(), shifted.getMonth(), shifted.getDate() - dow);
+    const y = monday.getFullYear();
+    const m = String(monday.getMonth() + 1).padStart(2, '0');
+    const day = String(monday.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  }
+
+  // =====================================================================
+  // THE LIST — straight from Katie's "Mommy List 2025".
+  // Items may have: emoji, note (a reminder line), time (a badge),
+  // or subs (small checkable chips inside the tile).
+  // =====================================================================
+  const SECTIONS = [
+    {
+      id: 'morning', emoji: '☀️', title: 'My Morning',
+      sub: 'Before the kids wake — a few quiet minutes that are just mine.',
+      items: [
+        { id: 'm-potty',     name: 'Potty',                emoji: '🚽' },
+        { id: 'm-face',      name: 'Wash my face',         emoji: '🧼' },
+        { id: 'm-contacts',  name: 'Put in contact lenses',emoji: '👁️' },
+        { id: 'm-teeth',     name: 'Brush my teeth',       emoji: '🪥' },
+        { id: 'm-prayer',    name: 'Personal prayer',      emoji: '🙏',
+          note: 'Pray for David, Austin & Kailey individually · Pray for the Primary gals' },
+        { id: 'm-dressed',   name: 'Get dressed',          emoji: '👚' },
+        { id: 'm-hair',      name: 'Do my hair',           emoji: '💇🏻‍♀️' },
+        { id: 'm-scripture', name: 'Personal scripture study', emoji: '📖' },
+        { id: 'm-bed',       name: 'Make my bed',          emoji: '🛏️' },
+        { id: 'm-room',      name: 'Pick up my room',      emoji: '🧹' },
+        { id: 'm-laundry',   name: 'Gather & sort laundry',emoji: '🧺' }
+      ]
+    },
+    {
+      id: 'kids-morning', emoji: '🌤️', title: 'Morning with the Kids',
+      sub: 'The busy, beautiful start to the day.',
+      items: [
+        { id: 'k-snuggle',   name: 'Snuggle kids',                 emoji: '🤗' },
+        { id: 'k-fprayer',   name: 'Family prayer',                emoji: '🙏' },
+        { id: 'k-fscripture',name: 'Family scripture',             emoji: '📖' },
+        { id: 'k-breakfast', name: 'Make breakfast (Kailey, Austin & me)', emoji: '🍳' },
+        { id: 'k-chores',    name: 'Help kids with their chore list', emoji: '✅',
+          subs: [
+            { id: 'k-sub-face',    name: 'Wash face',   emoji: '🧼' },
+            { id: 'k-sub-teeth',   name: 'Brush teeth', emoji: '🪥' },
+            { id: 'k-sub-dressed', name: 'Get dressed', emoji: '👕' }
+          ] },
+        { id: 'k-workout',   name: 'Workout / Shower',             emoji: '🏋️‍♀️' },
+        { id: 'k-play',      name: 'Playtime / Activity',          emoji: '🧩' },
+        { id: 'k-house',     name: 'Pick up house',                emoji: '🏠' },
+        { id: 'k-trash',     name: 'Pick up trash',                emoji: '🗑️' },
+        { id: 'k-loaddish',  name: 'Begin to load dishes',         emoji: '🍽️' },
+        { id: 'k-unloaddish',name: 'Unload dishes',                emoji: '🍴' },
+        { id: 'k-khair',     name: 'Do Kailey\'s hair',            emoji: '💇🏻‍♀️' },
+        { id: 'k-pets',      name: 'Feed & water pets',            emoji: '🐕' }
+      ]
+    },
+    {
+      id: 'midday', emoji: '🍎', title: 'Midday',
+      sub: 'Lunch, a reset, and a slower afternoon.',
+      items: [
+        { id: 'd-preplunch',  name: 'Prep lunch',            emoji: '🥗' },
+        { id: 'd-cleanlunch', name: 'Cleanup lunch',         emoji: '🧹' },
+        { id: 'd-quiet',      name: 'Quiet time / play / school / activity', emoji: '📚' }
+      ]
+    },
+    {
+      id: 'evening', emoji: '🌙', title: 'Afternoon & Evening',
+      sub: 'Winding the day down, together.',
+      items: [
+        { id: 'e-prepdinner', name: 'Prep dinner',           emoji: '🍳' },
+        { id: 'e-eatclean',   name: 'Eat / cleanup',         emoji: '🍲' },
+        { id: 'e-outside',    name: 'Play outside',          emoji: '🌳' },
+        { id: 'e-family',     name: 'Family time',           emoji: '👨‍👩‍👧‍👦' },
+        { id: 'e-dinner2',    name: '2nd Dinner',            emoji: '🍎' },
+        { id: 'e-bath',       name: 'Bath time', emoji: '🛁', time: '7:30',
+          note: "then pick up the kids' room" },
+        { id: 'e-bedtime',    name: 'Bedtime routine', emoji: '🎵',
+          note: 'prayers · scriptures · music' },
+        { id: 'e-prepnext',   name: 'Prep for next day',     emoji: '📝' },
+        { id: 'e-dishwasher', name: 'Run dishwasher',        emoji: '🥣' },
+        { id: 'e-vacuum',     name: 'Run vacuum / mop',      emoji: '🧹' },
+        { id: 'e-winddown',   name: 'Fold / read / journal / sleep', emoji: '💤' }
+      ]
+    }
+  ];
+
+  const WEEKLY = {
+    id: 'weekly', emoji: '🗓️', title: 'This Week',
+    sub: 'The bigger rhythms — resets every Monday.',
+    items: [
+      { id: 'w-mealplan',  name: 'Meal plan',                       emoji: '🥘' },
+      { id: 'w-grocery',   name: 'Grocery shop',                    emoji: '🛒' },
+      { id: 'w-trash',     name: 'Gather & take out trash',         emoji: '🗑️' },
+      { id: 'w-laundry',   name: 'Wash, dry & fold laundry',        emoji: '🧺' },
+      { id: 'w-dust',      name: 'Dust baseboards & window ledges', emoji: '🪶' },
+      { id: 'w-windows',   name: 'Wipe windows',                    emoji: '🪟' },
+      { id: 'w-fhe',       name: 'Family Home Evening',             emoji: '👨‍👩‍👧‍👦' },
+      { id: 'w-budget',    name: 'Budget',                          emoji: '💰' },
+      { id: 'w-activities',name: "Plan kids' activities (ballet, swim, sports)", emoji: '🩰' },
+      { id: 'w-calling',   name: 'Calling prep',                    emoji: '📋' },
+      { id: 'w-organize',  name: 'Organize pantry / closets',       emoji: '🗄️' },
+      { id: 'w-clean',     name: 'Clean bathrooms',                 emoji: '🚽' },
+      { id: 'w-patio',     name: 'Blow off back patio',             emoji: '🍃' }
+    ]
+  };
+
+  // =====================================================================
+  // STATE — two saved sets, one for today, one for this week.
+  // =====================================================================
+  const DAILY_STORE  = 'katie-daily-v1';
+  const WEEKLY_STORE = 'katie-weekly-v1';
+
+  let curDay  = dayKey(new Date());
+  let curWeek = weekKey(new Date());
+  let dailyDone  = loadSet(DAILY_STORE, 'day',  curDay);
+  let weeklyDone = loadSet(WEEKLY_STORE, 'week', curWeek);
+
+  function loadSet(storeKey, stampKey, curStamp) {
+    try {
+      const raw = JSON.parse(localStorage.getItem(storeKey) || 'null');
+      if (raw && raw[stampKey] === curStamp && Array.isArray(raw.done)) {
+        return new Set(raw.done);
+      }
+    } catch (e) { /* ignore corrupt storage */ }
+    return new Set();
+  }
+  function saveSet(storeKey, stampKey, curStamp, set) {
+    try {
+      localStorage.setItem(storeKey, JSON.stringify({ [stampKey]: curStamp, done: [...set] }));
+    } catch (e) { /* storage full / disabled — page still works this session */ }
+  }
+  function saveDaily()  { saveSet(DAILY_STORE, 'day',  curDay,  dailyDone); markSaved(); }
+  function saveWeekly() { saveSet(WEEKLY_STORE, 'week', curWeek, weeklyDone); markSaved(); }
+
+  function markSaved() {
+    const el = document.getElementById('lastSaved');
+    el.textContent = 'Saved · ' + new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  }
+
+  // Every checkable id in the daily list (parent items + any sub-chips).
+  function dailyIds() {
+    const ids = [];
+    SECTIONS.forEach(s => s.items.forEach(it => {
+      if (it.subs) it.subs.forEach(sub => ids.push(sub.id));
+      else ids.push(it.id);
+    }));
+    return ids;
+  }
+  function itemDone(it, set) {
+    if (it.subs) return it.subs.every(sub => set.has(sub.id));
+    return set.has(it.id);
+  }
+
+  // =====================================================================
+  // RENDER
+  // =====================================================================
+  function tileHTML(it) {
+    const time = it.time ? `<span class="task-time">${it.time}</span>` : '';
+    const note = it.note ? `<div class="task-note">${it.note}</div>` : '';
+    if (it.subs) {
+      const chips = it.subs.map(sub =>
+        `<div class="sub" data-sub="${sub.id}"><span class="sub-box"></span>${sub.emoji} ${sub.name}</div>`
+      ).join('');
+      return `
+        <div class="task-head">
+          <div class="task-icon">${it.emoji}</div>
+          <div class="task-body"><div class="task-name">${it.name}${time}</div>${note}</div>
+        </div>
+        <div class="subs">${chips}</div>`;
+    }
+    return `
+      <div class="task-icon">${it.emoji}</div>
+      <div class="task-body"><div class="task-name">${it.name}${time}</div>${note}</div>`;
+  }
+
+  function renderSection(section, storeType) {
+    const wrapper = document.createElement('div');
+    wrapper.className = 'section';
+    wrapper.dataset.section = section.id;
+    wrapper.innerHTML = `
+      <div class="section-head">
+        <div class="section-emoji">${section.emoji}</div>
+        <h2 class="section-title">${section.title}</h2>
+        <span class="section-count" data-count></span>
+        <button class="reset-btn" title="Clear this list" aria-label="Clear this list">↺</button>
+      </div>
+      <div class="section-sub">${section.sub}</div>
+      <div class="task-grid"></div>`;
+
+    const grid = wrapper.querySelector('.task-grid');
+    section.items.forEach(it => {
+      const div = document.createElement('div');
+      div.className = 'task' + (it.subs ? ' has-subs' : '');
+      div.dataset.id = it.id;
+      div.innerHTML = tileHTML(it);
+      if (it.subs) {
+        it.subs.forEach(sub => {
+          div.querySelector(`[data-sub="${sub.id}"]`)
+             .addEventListener('click', () => toggle(sub.id, storeType));
+        });
+      } else {
+        div.addEventListener('click', () => toggle(it.id, storeType));
+      }
+      grid.appendChild(div);
+    });
+
+    wrapper.querySelector('.reset-btn').addEventListener('click', () => clearSection(section, storeType));
+    return wrapper;
+  }
+
+  function toggle(id, storeType) {
+    const set = storeType === 'weekly' ? weeklyDone : dailyDone;
+    if (set.has(id)) set.delete(id); else set.add(id);
+    storeType === 'weekly' ? saveWeekly() : saveDaily();
+    refresh();
+  }
+
+  function clearSection(section, storeType) {
+    const set = storeType === 'weekly' ? weeklyDone : dailyDone;
+    section.items.forEach(it => {
+      if (it.subs) it.subs.forEach(sub => set.delete(sub.id));
+      else set.delete(it.id);
+    });
+    storeType === 'weekly' ? saveWeekly() : saveDaily();
+    toast('Cleared ✨');
+    refresh();
+  }
+
+  function refresh() {
+    // Task + sub states
+    SECTIONS.concat(WEEKLY).forEach(section => {
+      const isWeekly = section.id === 'weekly';
+      const set = isWeekly ? weeklyDone : dailyDone;
+      section.items.forEach(it => {
+        const el = document.querySelector(`[data-section="${section.id}"] .task[data-id="${it.id}"]`);
+        if (!el) return;
+        el.classList.toggle('done', itemDone(it, set));
+        if (it.subs) {
+          it.subs.forEach(sub => {
+            const chip = el.querySelector(`[data-sub="${sub.id}"]`);
+            if (chip) chip.classList.toggle('done', set.has(sub.id));
+          });
+        }
+      });
+      // Per-section count
+      const total = section.items.reduce((n, it) => n + (it.subs ? it.subs.length : 1), 0);
+      const done = section.items.reduce((n, it) => {
+        if (it.subs) return n + it.subs.filter(s => set.has(s.id)).length;
+        return n + (set.has(it.id) ? 1 : 0);
+      }, 0);
+      const countEl = document.querySelector(`[data-section="${section.id}"] [data-count]`);
+      if (countEl) countEl.textContent = `${done}/${total}`;
+    });
+
+    // Daily ring
+    const ids = dailyIds();
+    const doneCount = ids.filter(id => dailyDone.has(id)).length;
+    const pct = ids.length ? Math.round((doneCount / ids.length) * 100) : 0;
+    const r = 54, circ = 2 * Math.PI * r;
+    const ring = document.getElementById('ringFg');
+    ring.style.strokeDasharray = circ.toFixed(1);
+    ring.style.strokeDashoffset = (circ * (1 - pct / 100)).toFixed(1);
+    document.getElementById('ringPct').textContent = pct + '%';
+    document.getElementById('ringSub').textContent = `${doneCount} of ${ids.length} today`;
+
+    // Weekly mini bar
+    const wDone = WEEKLY.items.filter(it => weeklyDone.has(it.id)).length;
+    document.getElementById('weeklyCount').textContent = `${wDone} of ${WEEKLY.items.length}`;
+    document.getElementById('weeklyFill').style.width =
+      (WEEKLY.items.length ? (wDone / WEEKLY.items.length) * 100 : 0) + '%';
+
+    // Celebration when the whole day is done
+    const cel = document.getElementById('celebrate');
+    cel.classList.toggle('show', ids.length > 0 && doneCount === ids.length);
+  }
+
+  // =====================================================================
+  // GREETING + DATE
+  // =====================================================================
+  function updateHeader() {
+    const now = new Date();
+    const h = now.getHours();
+    const part = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+    const notes = h < 12
+      ? 'One thing at a time. You\'ve got this.'
+      : h < 17 ? 'Halfway is still moving forward.' : 'Almost there — be gentle with yourself.';
+    document.getElementById('greeting').textContent = `${part}, Katie 🌿`;
+    document.getElementById('summaryMsg').textContent = notes;
+    document.getElementById('summaryDate').textContent =
+      now.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' });
+  }
+
+  function toast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => t.classList.remove('show'), 1600);
+  }
+
+  // =====================================================================
+  // ROLLOVER — check once a minute for a new day / new week.
+  // =====================================================================
+  setInterval(() => {
+    const nd = dayKey(new Date());
+    const nw = weekKey(new Date());
+    let changed = false;
+    if (nd !== curDay)  { curDay = nd; dailyDone = new Set(); saveDaily(); changed = true; }
+    if (nw !== curWeek) { curWeek = nw; weeklyDone = new Set(); saveWeekly(); changed = true; }
+    if (changed) refresh();
+    updateHeader();
+  }, 60_000);
+
+  // =====================================================================
+  // INIT
+  // =====================================================================
+  const sectionsEl = document.getElementById('sections');
+  SECTIONS.forEach(s => sectionsEl.appendChild(renderSection(s, 'daily')));
+  document.getElementById('weeklySection').replaceWith(renderSection(WEEKLY, 'weekly'));
+  updateHeader();
+  refresh();
+</script>
+</body>
+</html>
